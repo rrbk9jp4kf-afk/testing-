@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE ARCHIVE | Surveillance Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #050505; color: #e5e5e5; font-family: 'Inter', sans-serif; }
+        .glitch-text:hover { color: #ff0000; text-shadow: 2px 2px #00ffff; cursor: crosshair; }
+        .section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 2rem; border-bottom: 1px solid #1a1a1a; }
+        .data-stream { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.1; z-index: -1; }
+    </style>
+</head>
+<body>
+
+    <canvas id="stream" class="data-stream"></canvas>
+
+    <section class="section">
+        <h1 class="text-5xl font-black tracking-tighter mb-4 glitch-text">YOU ARE<br>LOGGED.</h1>
+        <p class="text-zinc-500 max-w-xs uppercase text-xs tracking-widest leading-relaxed">
+            Flock Safety cameras capture 1B+ vehicle records per month. Scroll to see the fingerprint.
+        </p>
+        <div class="mt-12 animate-bounce opacity-30 text-2xl">↓</div>
+    </section>
+
+    <section class="section bg-zinc-950">
+        <h2 class="text-xl font-mono mb-8 text-red-500">_IDENTITY_EXTRACTION</h2>
+        <div class="space-y-6">
+            <div class="p-4 border-l-2 border-zinc-800 bg-white/5 reveal">
+                <span class="block text-[10px] text-zinc-500 uppercase">Class</span>
+                <span class="text-lg font-mono">SUV / LIGHT TRUCK</span>
+            </div>
+            <div class="p-4 border-l-2 border-zinc-800 bg-white/5 reveal">
+                <span class="block text-[10px] text-zinc-500 uppercase">Visual Marker</span>
+                <span class="text-lg font-mono text-cyan-400">ROOF_RACK_THULE</span>
+            </div>
+            <div class="p-4 border-l-2 border-zinc-800 bg-white/5 reveal">
+                <span class="block text-[10px] text-zinc-500 uppercase">Inferred Routine</span>
+                <span class="text-lg font-mono text-yellow-500">SCHOOL_ZONE_08:15AM</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="text-3xl font-bold mb-4">CAN YOU DISAPPEAR?</h2>
+        <p class="text-zinc-400 mb-8">Attempt to revoke access to your vehicle metadata.</p>
+        <button onclick="triggerGlitch()" class="px-8 py-4 bg-red-600 text-white font-bold rounded-full active:scale-95 transition-all">
+            DELETE MY DATA
+        </button>
+        <p id="response" class="mt-6 text-xs font-mono text-zinc-600 uppercase hidden">
+            Error: 403 - Private Database Ownership. <br>Your data is the property of the network provider.
+        </p>
+    </section>
+
+    <script>
+        // Background Data Stream
+        const canvas = document.getElementById('stream');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = "010101010101";
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#22c55e';
+            ctx.font = '10px monospace';
+            for(let i = 0; i < 50; i++) {
+                ctx.fillText(chars[Math.floor(Math.random()*chars.length)], Math.random()*canvas.width, Math.random()*canvas.height);
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        function triggerGlitch() {
+            const btn = document.querySelector('button');
+            const resp = document.getElementById('response');
+            btn.innerText = "ACCESS DENIED";
+            btn.classList.replace('bg-red-600', 'bg-zinc-800');
+            resp.classList.remove('hidden');
+            
+            // Haptic feedback (if supported)
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+        }
+
+        // Scroll Reveal logic
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('opacity-100', 'translate-y-0');
+                    entry.target.classList.remove('opacity-0', 'translate-y-10');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            el.classList.add('transition-all', 'duration-700', 'opacity-0', 'translate-y-10');
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
